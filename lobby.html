@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby</title>
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        #lobby { max-width: 600px; margin: 20px auto; padding: 20px; background: white; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; }
+        #roomInput { width: 70%; padding: 10px; }
+        #joinButton, #createButton { padding: 10px; margin-top: 10px; }
+        #messages { list-style-type: none; padding: 0; }
+        .message { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div id="lobby">
+        <h1>Lobby</h1>
+        <input type="text" id="roomInput" placeholder="Enter Room Name"> 
+        <button id="createButton">Create Room</button>
+        <button id="joinButton">Join Room</button>
+        <ul id="messages"></ul>
+    </div>
+    <script>
+        const socket = io();
+
+        const roomInput = document.getElementById('roomInput');
+        const createButton = document.getElementById('createButton');
+        const joinButton = document.getElementById('joinButton');
+        const messages = document.getElementById('messages');
+
+        createButton.addEventListener('click', () => {
+            const roomName = roomInput.value;
+            if (roomName) {
+                socket.emit('createRoom', roomName);
+                roomInput.value = '';
+                displayMessage(`Room created: ${roomName}`);
+            }
+        });
+
+        joinButton.addEventListener('click', () => {
+            const roomName = roomInput.value;
+            if (roomName) {
+                socket.emit('joinRoom', roomName);
+                roomInput.value = '';
+                displayMessage(`Joined room: ${roomName}`);
+            }
+        });
+
+        socket.on('roomCreated', (roomName) => {
+            displayMessage(`Room successfully created: ${roomName}`);
+        });
+
+        socket.on('roomJoined', (roomName) => {
+            displayMessage(`Successfully joined room: ${roomName}`);
+        });
+
+        function displayMessage(msg) {
+            const li = document.createElement('li');
+            li.classList.add('message');
+            li.textContent = msg;
+            messages.appendChild(li);
+        }
+    </script>
+</body>
+</html>
